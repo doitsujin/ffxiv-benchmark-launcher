@@ -835,16 +835,21 @@ class FFXIVBenchmarkLauncher(QApplication):
     try:
       config.read(file_path)
 
+      # Prior to Evercold they didn't manage to spell 'language' correctly
+      lang_key = "LANGUAGE"
+
+      if not config.has_option("EVN", lang_key):
+        lang_key = "LAUNGUAGE"
+
       # Be ultra-conservative here and don't mess around with the
       # configuration if we can't find the options we're overwriting.
-      if (not config.has_option("EVN", "LAUNGUAGE") or
+      if (not config.has_option("EVN", lang_key) or
           not config.has_option("EVN", "SPEC_DX11") or
           not config.has_option("EVN", "SCREENWIDTH_DX11") or
           not config.has_option("EVN", "SCREENHEIGHT_DX11")):
         return
 
-      # Yes, they really misspelt 'language'
-      config.set("EVN", "LAUNGUAGE", "1")
+      config.set("EVN", lang_key, "1")
       # Always pretend we're using custom settings, it's annoying
       # to validate all the settings against the presets
       config.set("EVN", "SPEC_DX11", "8")
