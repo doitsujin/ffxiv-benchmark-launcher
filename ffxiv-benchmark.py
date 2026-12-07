@@ -77,6 +77,7 @@ class FFXIVBenchmarkConfig:
       "tessellation"          : "0",
       "glare"                 : "0",
       "water_refraction"      : "0",
+      "cloud_quality"         : "0",
       "movement_self"         : "0",
       "movement_other"        : "0" }
 
@@ -378,6 +379,11 @@ class FFXIVBenchmarkLauncher(QApplication):
     self.cb_water_refraction.addItem("Low")
     self.cb_water_refraction.addItem("Off")
 
+    self.cb_cloud_quality = QComboBox()
+    self.cb_cloud_quality.addItem("Maximum")
+    self.cb_cloud_quality.addItem("High")
+    self.cb_cloud_quality.addItem("Normal")
+
     layout_grid_graphics_effects = QGridLayout()
     layout_grid_graphics_effects.addLayout(self.layout_hb_effect_cbs, 0, 0, 1, 2)
     layout_grid_graphics_effects.addWidget(QLabel("Ambient occlusion:"), 1, 0)
@@ -386,6 +392,8 @@ class FFXIVBenchmarkLauncher(QApplication):
     layout_grid_graphics_effects.addWidget(self.cb_glare_effect, 2, 1)
     layout_grid_graphics_effects.addWidget(QLabel("Water refraction:"), 3, 0)
     layout_grid_graphics_effects.addWidget(self.cb_water_refraction, 3, 1)
+    layout_grid_graphics_effects.addWidget(QLabel("Cloud quality:"), 4, 0)
+    layout_grid_graphics_effects.addWidget(self.cb_cloud_quality, 4, 1)
 
     group_graphics_effects = QGroupBox("Effects")
     group_graphics_effects.setLayout(layout_grid_graphics_effects)
@@ -516,6 +524,7 @@ class FFXIVBenchmarkLauncher(QApplication):
     self.cb_ambient_occlusion.setCurrentIndex(cfg.getint("graphics", "ssao"))
     self.cb_glare_effect.setCurrentIndex(cfg.getint("graphics", "glare_effect"))
     self.cb_water_refraction.setCurrentIndex(cfg.getint("graphics", "water_refraction"))
+    self.cb_cloud_quality.setCurrentIndex(cfg.getint("graphics", "cloud_quality"))
 
     movement_self_button = self.grp_movement_self.button(cfg.getint("graphics", "movement_self"))
     movement_npc_button = self.grp_movement_npc.button(cfg.getint("graphics", "movement_other"))
@@ -562,6 +571,7 @@ class FFXIVBenchmarkLauncher(QApplication):
     cfg.set("graphics", "ssao", str(self.cb_ambient_occlusion.currentIndex()))
     cfg.set("graphics", "glare_effect", str(self.cb_glare_effect.currentIndex()))
     cfg.set("graphics", "water_refraction", str(self.cb_water_refraction.currentIndex()))
+    cfg.set("graphics", "cloud_quality", str(self.cb_cloud_quality.currentIndex()))
     cfg.set("graphics", "movement_self", str(self.grp_movement_self.checkedId()))
     cfg.set("graphics", "movement_other", str(self.grp_movement_npc.checkedId()))
 
@@ -656,6 +666,13 @@ class FFXIVBenchmarkLauncher(QApplication):
       self.grp_movement_npc.button(1).setChecked(True)
     else:
       self.grp_movement_npc.button(2).setChecked(True)
+
+    if preset == FFXIVPreset.Maximum:
+      self.cb_cloud_quality.setCurrentIndex(0)
+    elif preset == FFXIVPreset.HighDesktop:
+      self.cb_cloud_quality.setCurrentIndex(1)
+    else:
+      self.cb_cloud_quality.setCurrentIndex(2)
 
   def update_slider(self):
     self.lbl_scale_value.setText(str(self.sld_scale.value()) + "%")
@@ -918,7 +935,9 @@ class FFXIVBenchmarkLauncher(QApplication):
       "SYS.ParallaxOcclusion_DX11=" + str(1 - self.cb_parallax_occlusion.currentIndex()),
       "SYS.Tessellation_DX11=" + str(1 - self.cb_tessellation.currentIndex()),
       "SYS.GlareRepresentation_DX11=" + str(1 - self.cb_glare.currentIndex()),
-      "SYS.DistortionWater_DX11=" + str(2 - self.cb_water_refraction.currentIndex()) ]
+      "SYS.DistortionWater_DX11=" + str(2 - self.cb_water_refraction.currentIndex()),
+      "SYS.CloudQuality=" + str(2 - self.cb_cloud_quality.currentIndex()),
+      "SYS.UiAssetType=1" ]
 
     return cmd_args
 
